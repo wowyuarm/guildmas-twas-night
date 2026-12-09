@@ -1,0 +1,9 @@
+{
+  "chain": "scan -> letter -> card",
+  "started_at": "2026-12-09T02:30:25Z",
+  "finished_at": "2026-12-09T02:48:39Z",
+  "duration_seconds": 1094,
+  "droid_auto": "high",
+  "artifacts": ["runs/01-naughty-or-nice.md","runs/02-santa-letter.md","runs/03-christmas-card.html"],
+  "logs": ["logs/01-scan-naughty-or-nice-20261209T023025Z.log","logs/02-santa-letter-20261209T023025Z.log","logs/03-christmas-card-20261209T023025Z.log"]
+}

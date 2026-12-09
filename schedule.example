@@ -1,0 +1,82 @@
+# Schedule trigger — reference only, not installed.
+#
+# automation-1 is the entry point of the chain. Anything that can run a shell
+# command on a timer works: launchd (macOS), cron, a CI schedule, or a Droid
+# "Automations" schedule pointing at run.sh.
+#
+# The chain is self-contained: run.sh fires link 1, and links 2 and 3 follow
+# because run.sh only invokes them when the previous artifact exists.
+
+## Option A — launchd (macOS, recommended)
+
+Save as ~/Library/LaunchAgents/com.wowyuarm.guildmas-twas-night.plist,
+then: launchctl load ~/Library/LaunchAgents/com.wowyuarm.guildmas-twas-night.plist
+
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>com.wowyuarm.guildmas-twas-night</string>
+
+  <key>ProgramArguments</key>
+  <array>
+    <string>/bin/bash</string>
+    <string>/tmp/guildmas-twas-night/run.sh</string>
+  </array>
+
+  <key>WorkingDirectory</key>
+  <string>/tmp/guildmas-twas-night</string>
+
+  <!-- every night at 23:55, "the night" before the daily standup -->
+  <key>StartCalendarInterval</key>
+  <dict>
+    <key>Hour</key><integer>23</integer>
+    <key>Minute</key><integer>55</integer>
+  </dict>
+
+  <key>StandardOutPath</key>
+  <string>/tmp/guildmas-twas-night/logs/launchd.out.log</string>
+  <key>StandardErrorPath</key>
+  <string>/tmp/guildmas-twas-night/logs/launchd.err.log</string>
+
+  <!-- droid reads its auth from the user's home; keep PATH so it is found -->
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>PATH</key>
+    <string>/Users/CHANGEME/.local/bin:/usr/local/bin:/usr/bin:/bin</string>
+  </dict>
+
+  <key>RunAtLoad</key>
+  <false/>
+</dict>
+</plist>
+```
+
+Uninstall: `launchctl unload ~/Library/LaunchAgents/com.wowyuarm.guildmas-twas-night.plist`
+
+## Option B — cron
+
+```cron
+# m  h  dom mon dow   command
+55  23  *   *   *     cd /tmp/guildmas-twas-night && PATH="$HOME/.local/bin:$PATH" ./run.sh >> logs/cron.log 2>&1
+```
+
+## Option C — event trigger (git push)
+
+Useful if you want the inspection to follow the code rather than the clock.
+Add to `.git/hooks/post-merge` inside a watched repo, or a GitHub Actions
+`schedule:`/`push:` job that runs `./run.sh` on a self-hosted macOS runner.
+
+```bash
+#!/bin/sh
+# .git/hooks/post-merge — run the chain after pulling new code
+exec /tmp/guildmas-twas-night/run.sh
+```
+
+## Notes
+
+- Run time is roughly 3–6 minutes: three sequential `droid exec` calls.
+- `run.sh` overwrites `runs/*` on each run; copy runs elsewhere if you want history.
+- `MODEL=<id> ./run.sh` pins a model; `AUTO=medium` lowers droid's autonomy.

@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Christmas Inspection Card — North Pole Code Inspection</title>
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      overflow-x: hidden;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 28px 14px;
+      background-color: #061f17;
+      background-image:
+        radial-gradient(ellipse at 50% 15%, rgba(217, 164, 65, 0.22) 0%, rgba(11, 61, 46, 0.58) 45%, rgba(4, 19, 14, 0.98) 100%),
+        radial-gradient(circle at 80% 85%, rgba(179, 38, 30, 0.16) 0%, transparent 50%);
+      color: #0b3d2e;
+      font-family: Georgia, "Times New Roman", Times, serif;
+      line-height: 1.5;
+      position: relative;
+    }
+
+    /* Pure CSS Snowfall (36 varied snowflakes) */
+    .snow {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 1;
+    }
+
+    .sf {
+      position: absolute;
+      top: -24px;
+      left: var(--l);
+      width: var(--sz);
+      height: var(--sz);
+      border-radius: 50%;
+      background: radial-gradient(circle, #fdf7ec 40%, rgba(253, 247, 236, 0.35) 100%);
+      opacity: var(--op);
+      animation: drift var(--dur) linear var(--del) infinite;
+    }
+
+    @keyframes drift {
+      0% {
+        transform: translate3d(0, -24px, 0);
+      }
+      50% {
+        transform: translate3d(var(--sway), 52vh, 0);
+      }
+      100% {
+        transform: translate3d(0, 106vh, 0);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .sf {
+        animation: none !important;
+        top: var(--rest, 12%);
+        opacity: 0.25;
+      }
+    }
+
+    /* Centred Inspection Card */
+    .card {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 760px;
+      background-color: #0b3d2e;
+      border-radius: 20px;
+      padding: 10px;
+      box-shadow:
+        0 24px 60px rgba(0, 0, 0, 0.55),
+        0 4px 16px rgba(0, 0, 0, 0.35),
+        0 0 40px rgba(217, 164, 65, 0.12);
+    }
+
+    .card-inner {
+      border: 1px solid #d9a441;
+      border-radius: 13px;
+      background-color: #fdf7ec;
+      overflow: hidden;
+    }
+
+    /* Header */
+    .card-header {
+      background: linear-gradient(180deg, #0b3d2e 0%, #082f23 100%);
+      color: #fdf7ec;
+      padding: 26px 28px 22px;
+      text-align: center;
+      border-bottom: 3px solid #b3261e;
+      position: relative;
+    }
+
+    .card-header::after {
+      content: "";
+      display: block;
+      height: 1px;
+      background: rgba(217, 164, 65, 0.55);
+      margin-top: 18px;
+    }
+
+    .eyebrow {
+      margin: 0 0 8px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: 0.76rem;
+      font-weight: 700;
+      font-variant: small-caps;
+      letter-spacing: 0.14em;
+      color: #d9a441;
+      text-transform: uppercase;
+    }
+
+    .title {
+      margin: 0;
+      font-size: clamp(1.45rem, 4.2vw, 2.2rem);
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: #fdf7ec;
+      line-height: 1.2;
+    }
+
+    /* Body */
+    .card-body {
+      padding: 24px 28px 20px;
+    }
+
+    /* Three-column stat row */
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+
+    .stat-box {
+      background-color: #ffffff;
+      border: 1px solid rgba(11, 61, 46, 0.16);
+      border-top: 3px solid #0b3d2e;
+      border-radius: 10px;
+      padding: 12px 8px;
+      text-align: center;
+      min-width: 0;
+    }
+
+    .stat-box--naughty {
+      border-top-color: #b3261e;
+    }
+
+    .stat-box--nice {
+      border-top-color: #0b3d2e;
+    }
+
+    .stat-box--repos {
+      border-top-color: #d9a441;
+    }
+
+    .stat-value {
+      display: block;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: clamp(1.4rem, 4vw, 2rem);
+      font-weight: 800;
+      line-height: 1.1;
+      margin-bottom: 4px;
+      color: #0b3d2e;
+    }
+
+    .stat-box--naughty .stat-value {
+      color: #b3261e;
+    }
+
+    .stat-label {
+      display: block;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #234b3e;
+      overflow-wrap: break-word;
+    }
+
+    /* Verdict pull quote */
+    .verdict {
+      margin: 0 0 22px;
+      padding: 15px 18px;
+      background-color: rgba(217, 164, 65, 0.13);
+      border-left: 4px solid #b3261e;
+      border-radius: 0 10px 10px 0;
+      color: #0b3d2e;
+      font-size: clamp(0.94rem, 2.2vw, 1.04rem);
+      font-style: italic;
+    }
+
+    .verdict p {
+      margin: 0;
+    }
+
+    .verdict-badge {
+      display: inline-block;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-style: normal;
+      font-size: 0.68rem;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #b3261e;
+      margin-bottom: 4px;
+    }
+
+    /* Top 3 offenders table */
+    .section-heading {
+      margin: 0 0 10px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: 0.74rem;
+      font-weight: 800;
+      letter-spacing: 0.11em;
+      text-transform: uppercase;
+      color: #0b3d2e;
+    }
+
+    .offenders-table {
+      width: 100%;
+      table-layout: fixed;
+      border-collapse: collapse;
+      background-color: #ffffff;
+      border: 1px solid rgba(11, 61, 46, 0.18);
+      border-radius: 10px;
+      overflow: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: 0.84rem;
+    }
+
+    .offenders-table th {
+      background-color: #0b3d2e;
+      color: #fdf7ec;
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      text-align: left;
+      padding: 9px 10px;
+    }
+
+    .offenders-table td {
+      padding: 9px 10px;
+      border-top: 1px solid rgba(11, 61, 46, 0.1);
+      color: #0b3d2e;
+      vertical-align: middle;
+    }
+
+    .col-path {
+      width: 54%;
+    }
+
+    .col-marker {
+      width: 24%;
+    }
+
+    .col-class {
+      width: 22%;
+    }
+
+    .path-cell {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      font-size: 0.78rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .marker-pill {
+      display: inline-block;
+      max-width: 100%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      vertical-align: middle;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      font-size: 0.73rem;
+      font-weight: 600;
+      color: #b3261e;
+      background-color: rgba(179, 38, 30, 0.09);
+      border: 1px solid rgba(179, 38, 30, 0.25);
+      border-radius: 5px;
+      padding: 2px 6px;
+    }
+
+    .class-cell {
+      font-weight: 600;
+      font-size: 0.78rem;
+      color: #0b3d2e;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Footnote row */
+    .card-footer {
+      margin-top: 20px;
+      padding-top: 13px;
+      border-top: 1px solid rgba(217, 164, 65, 0.65);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px 14px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: 0.72rem;
+      color: #234b3e;
+    }
+
+    .footer-item {
+      white-space: normal;
+    }
+
+    /* Narrow viewport refinements down to 320px */
+    @media (max-width: 480px) {
+      body {
+        padding: 14px 8px;
+      }
+
+      .card {
+        padding: 7px;
+        border-radius: 16px;
+      }
+
+      .card-header {
+        padding: 18px 14px 16px;
+      }
+
+      .eyebrow {
+        font-size: 0.66rem;
+        letter-spacing: 0.09em;
+      }
+
+      .card-body {
+        padding: 16px 12px 14px;
+      }
+
+      .stats {
+        gap: 6px;
+      }
+
+      .stat-box {
+        padding: 9px 4px;
+      }
+
+      .stat-label {
+        font-size: 0.6rem;
+        letter-spacing: 0.04em;
+      }
+
+      .verdict {
+        padding: 12px 12px;
+      }
+
+      .offenders-table th,
+      .offenders-table td {
+        padding: 7px 6px;
+      }
+
+      .col-path {
+        width: 48%;
+      }
+
+      .col-marker {
+        width: 28%;
+      }
+
+      .col-class {
+        width: 24%;
+      }
+
+      .path-cell,
+      .class-cell {
+        font-size: 0.72rem;
+      }
+
+      .marker-pill {
+        font-size: 0.66rem;
+        padding: 1px 4px;
+      }
+
+      .card-footer {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 3px;
+      }
+    }
+
+    /* Single-page Print Rules */
+    @media print {
+      @page {
+        margin: 10mm;
+      }
+
+      html, body {
+        background: #ffffff !important;
+        background-image: none !important;
+        color: #000000 !important;
+        min-height: 0 !important;
+        padding: 0 !important;
+        display: block !important;
+      }
+
+      .snow, .sf {
+        display: none !important;
+        animation: none !important;
+      }
+
+      .card {
+        max-width: 100% !important;
+        margin: 0 !important;
+        padding: 6px !important;
+        background: #ffffff !important;
+        box-shadow: none !important;
+        border: 1px solid #0b3d2e !important;
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+
+      .card-inner {
+        background: #ffffff !important;
+        border: 1px solid #d9a441 !important;
+      }
+
+      .card-header {
+        background: #ffffff !important;
+        color: #0b3d2e !important;
+        padding: 12px 16px 10px !important;
+        border-bottom: 2px solid #b3261e !important;
+      }
+
+      .card-header::after {
+        display: none !important;
+      }
+
+      .eyebrow {
+        color: #b3261e !important;
+      }
+
+      .title {
+        color: #0b3d2e !important;
+        font-size: 1.5rem !important;
+      }
+
+      .card-body {
+        padding: 14px 16px 12px !important;
+      }
+
+      .stats {
+        margin-bottom: 12px !important;
+      }
+
+      .stat-box {
+        padding: 8px 6px !important;
+      }
+
+      .verdict {
+        background: #ffffff !important;
+        margin-bottom: 12px !important;
+        padding: 8px 12px !important;
+      }
+
+      .offenders-table th {
+        background: #fdf7ec !important;
+        color: #0b3d2e !important;
+        border-bottom: 1px solid #0b3d2e !important;
+      }
+
+      .card-footer {
+        margin-top: 12px !important;
+        padding-top: 8px !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="snow" aria-hidden="true">
+    <span class="sf" style="--l:2%;--sz:5px;--dur:11.2s;--del:-1.4s;--sway:16px;--op:0.75;--rest:8%"></span>
+    <span class="sf" style="--l:5%;--sz:8px;--dur:14.6s;--del:-6.2s;--sway:-20px;--op:0.55;--rest:24%"></span>
+    <span class="sf" style="--l:8%;--sz:4px;--dur:9.8s;--del:-3.1s;--sway:12px;--op:0.85;--rest:62%"></span>
+    <span class="sf" style="--l:11%;--sz:7px;--dur:13.1s;--del:-9.5s;--sway:-15px;--op:0.65;--rest:41%"></span>
+    <span class="sf" style="--l:14%;--sz:6px;--dur:10.7s;--del:-4.8s;--sway:22px;--op:0.80;--rest:15%"></span>
+    <span class="sf" style="--l:17%;--sz:9px;--dur:16.0s;--del:-11.3s;--sway:-18px;--op:0.50;--rest:77%"></span>
+    <span class="sf" style="--l:20%;--sz:4px;--dur:8.9s;--del:-2.0s;--sway:14px;--op:0.90;--rest:33%"></span>
+    <span class="sf" style="--l:23%;--sz:6px;--dur:12.4s;--del:-7.7s;--sway:-24px;--op:0.70;--rest:54%"></span>
+    <span class="sf" style="--l:26%;--sz:5px;--dur:10.3s;--del:-5.5s;--sway:19px;--op:0.78;--rest:19%"></span>
+    <span class="sf" style="--l:29%;--sz:8px;--dur:15.2s;--del:-12.8s;--sway:-14px;--op:0.58;--rest:86%"></span>
+    <span class="sf" style="--l:32%;--sz:4px;--dur:9.4s;--del:-0.9s;--sway:15px;--op:0.82;--rest:47%"></span>
+    <span class="sf" style="--l:35%;--sz:7px;--dur:13.8s;--del:-8.4s;--sway:-21px;--op:0.62;--rest:11%"></span>
+    <span class="sf" style="--l:38%;--sz:5px;--dur:11.6s;--del:-3.9s;--sway:17px;--op:0.76;--rest:68%"></span>
+    <span class="sf" style="--l:41%;--sz:9px;--dur:16.8s;--del:-14.1s;--sway:-16px;--op:0.48;--rest:29%"></span>
+    <span class="sf" style="--l:44%;--sz:4px;--dur:8.7s;--del:-6.6s;--sway:13px;--op:0.88;--rest:73%"></span>
+    <span class="sf" style="--l:47%;--sz:6px;--dur:12.1s;--del:-1.8s;--sway:-22px;--op:0.72;--rest:38%"></span>
+    <span class="sf" style="--l:50%;--sz:7px;--dur:14.0s;--del:-10.2s;--sway:20px;--op:0.64;--rest:59%"></span>
+    <span class="sf" style="--l:53%;--sz:5px;--dur:10.1s;--del:-4.3s;--sway:-13px;--op:0.80;--rest:14%"></span>
+    <span class="sf" style="--l:56%;--sz:8px;--dur:15.5s;--del:-9.0s;--sway:24px;--op:0.54;--rest:82%"></span>
+    <span class="sf" style="--l:59%;--sz:4px;--dur:9.2s;--del:-2.7s;--sway:-17px;--op:0.86;--rest:44%"></span>
+    <span class="sf" style="--l:62%;--sz:6px;--dur:12.9s;--del:-7.1s;--sway:15px;--op:0.68;--rest:22%"></span>
+    <span class="sf" style="--l:65%;--sz:5px;--dur:10.9s;--del:-5.0s;--sway:-19px;--op:0.77;--rest:66%"></span>
+    <span class="sf" style="--l:68%;--sz:9px;--dur:16.4s;--del:-13.5s;--sway:21px;--op:0.52;--rest:31%"></span>
+    <span class="sf" style="--l:71%;--sz:4px;--dur:8.8s;--del:-1.1s;--sway:-12px;--op:0.89;--rest:75%"></span>
+    <span class="sf" style="--l:74%;--sz:7px;--dur:13.4s;--del:-8.8s;--sway:18px;--op:0.66;--rest:50%"></span>
+    <span class="sf" style="--l:77%;--sz:5px;--dur:11.0s;--del:-3.6s;--sway:-23px;--op:0.79;--rest:17%"></span>
+    <span class="sf" style="--l:80%;--sz:8px;--dur:14.9s;--del:-11.9s;--sway:16px;--op:0.57;--rest:88%"></span>
+    <span class="sf" style="--l:83%;--sz:4px;--dur:9.6s;--del:-6.0s;--sway:-15px;--op:0.84;--rest:36%"></span>
+    <span class="sf" style="--l:86%;--sz:6px;--dur:12.6s;--del:-2.4s;--sway:22px;--op:0.71;--rest:61%"></span>
+    <span class="sf" style="--l:89%;--sz:7px;--dur:13.9s;--del:-10.7s;--sway:-18px;--op:0.63;--rest:27%"></span>
+    <span class="sf" style="--l:91%;--sz:5px;--dur:10.5s;--del:-4.6s;--sway:14px;--op:0.81;--rest:70%"></span>
+    <span class="sf" style="--l:93%;--sz:8px;--dur:15.8s;--del:-7.9s;--sway:-20px;--op:0.53;--rest:12%"></span>
+    <span class="sf" style="--l:95%;--sz:4px;--dur:9.1s;--del:-1.6s;--sway:17px;--op:0.87;--rest:48%"></span>
+    <span class="sf" style="--l:97%;--sz:6px;--dur:11.9s;--del:-5.8s;--sway:-14px;--op:0.73;--rest:80%"></span>
+    <span class="sf" style="--l:3.5%;--sz:6px;--dur:12.2s;--del:-9.9s;--sway:15px;--op:0.69;--rest:52%"></span>
+    <span class="sf" style="--l:66.5%;--sz:5px;--dur:10.4s;--del:-7.4s;--sway:-16px;--op:0.74;--rest:39%"></span>
+  </div>
+
+  <main class="card">
+    <div class="card-inner">
+      <header class="card-header">
+        <p class="eyebrow">NORTH POLE CODE INSPECTION · CHAIN AUTOMATION RUN</p>
+        <h1 class="title">🎄 Christmas Inspection Card</h1>
+      </header>
+
+      <div class="card-body">
+        <section class="stats" aria-label="Inspection summary counts">
+          <div class="stat-box stat-box--naughty">
+            <span class="stat-value">17</span>
+            <span class="stat-label">Naughty</span>
+          </div>
+          <div class="stat-box stat-box--nice">
+            <span class="stat-value">5</span>
+            <span class="stat-label">Nice</span>
+          </div>
+          <div class="stat-box stat-box--repos">
+            <span class="stat-value">2</span>
+            <span class="stat-label">Repos Scanned</span>
+          </div>
+        </section>
+
+        <blockquote class="verdict">
+          <span class="verdict-badge">Santa’s Verdict</span>
+          <p>“After inspecting all 110 files across vendor/skills and vendor/pi-talk-to-sessions, your codebase officially makes the Nice List, with zero abandoned backups, empty files, pre-2024 stale dates, or production FIXME and HACK shortcuts.”</p>
+        </blockquote>
+
+        <section aria-labelledby="offenders-heading">
+          <h2 id="offenders-heading" class="section-heading">Top 3 Offenders</h2>
+          <table class="offenders-table">
+            <thead>
+              <tr>
+                <th scope="col" class="col-path">File Path</th>
+                <th scope="col" class="col-marker">Marker</th>
+                <th scope="col" class="col-class">Class</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="path-cell" title="vendor/skills/AGENTS.md (line 36)">vendor/skills/AGENTS.md</td>
+                <td><span class="marker-pill">stale-ref</span></td>
+                <td class="class-cell">Staleness</td>
+              </tr>
+              <tr>
+                <td class="path-cell" title="vendor/pi-talk-to-sessions/README.md (line 67)">vendor/pi-talk-to-sessions/README.md</td>
+                <td><span class="marker-pill">placeholder</span></td>
+                <td class="class-cell">Hardcoding</td>
+              </tr>
+              <tr>
+                <td class="path-cell" title="vendor/skills/skills/engineering/tdd/SKILL.md (line 38)">vendor/skills/skills/engineering/tdd/SKILL.md</td>
+                <td><span class="marker-pill">stale-ref</span></td>
+                <td class="class-cell">Reference</td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+
+        <footer class="card-footer">
+          <span class="footer-item">Generated: <time datetime="2026-12-09T02:45:36Z">2026-12-09T02:45:36Z</time></span>
+          <span class="footer-item">automation-1 → automation-2 → automation-3</span>
+          <span class="footer-item">all data from a real Droid exec run</span>
+        </footer>
+      </div>
+    </div>
+  </main>
+</body>
+</html>

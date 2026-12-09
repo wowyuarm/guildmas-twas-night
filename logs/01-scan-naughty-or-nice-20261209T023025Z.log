@@ -1,0 +1,10 @@
+Wrote `runs/01-naughty-or-nice.md` from a read-only hygiene scan of `vendor/skills` (`c1b7401`, `2026-10-25`) and `vendor/pi-talk-to-sessions` (`b8292b6`, `2026-10-07`).
+Inspected 110 files total (103 in `vendor/skills` and 7 in `vendor/pi-talk-to-sessions`) and left `vendor/` untouched.
+Recorded 17 NAUGHTY findings and 5 NICE entries, with all 17 NAUGHTY items included in the severity-ranked table (0 omitted).
+Verdict: the codebase made the Nice List, with zero empty files, zero backup or duplicate files, and zero pre-2024 stale dates.
+Worst offender: `vendor/skills/AGENTS.md` line 36, which lists nonexistent `skills/engineering/domain-modeling/` above a sync rule.
+Other genuine doc drift includes hardcoded `/home/yu/projects/pi-talk-to-sessions` (`vendor/pi-talk-to-sessions/README.md:67`), missing `code-review` (`tdd/SKILL.md:38`), and a gitignored link (`proxy-vps-ops/SKILL.md:15`).
+Only one code comment marker appeared (`XXX` in `scan_carriers.py:9`), while all six `TODO` matches come from `ax-init` and `ax-review` documentation rules.
+Remaining placeholder hits are confined to reusable config and doc templates under `proxy-vps-ops/` and `ax-init/assets/`.
+Highlighted `talk-to-sessions.ts`, `validate_skills.py`, `check_index.py`, `codebase-design/SKILL.md`, and `deepwiki` on the Nice List.
+Verified GFM table formatting, emoji-only-in-headings compliance, and clean git status across both vendor repositories.
